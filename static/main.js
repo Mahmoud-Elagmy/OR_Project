@@ -183,7 +183,7 @@ const solveBtn = document.querySelector(".solveBtn");
 
 
 solveBtn.addEventListener("click", async () => {
-    const res = await fetch("http://127.0.0.1:3000/solve", {
+    const res = await fetch("/solve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -199,7 +199,7 @@ solveBtn.addEventListener("click", async () => {
         document.getElementById("constraints").classList.remove("locked");
         window.location.hash = "solve";
     }
-})
+});
 
 
 function updateSolveButton() {
