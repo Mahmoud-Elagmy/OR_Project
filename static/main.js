@@ -410,13 +410,15 @@ add.addEventListener("click", () => {
     }
 });
 text.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
+    if (e.key === "Enter" || e.keyCode === 13) {
         e.preventDefault();
         addResource();
         text.value = "";
         add.classList.remove("active");
     }
 });
+
+
 
 function fillSolve() {
     const sol = JSON.parse(localStorage.getItem("solution"));
