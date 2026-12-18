@@ -397,27 +397,38 @@ function addResource() {
 }
 
 
+function submitResource() {
+    if (!text.value.trim()) {
+        add.classList.remove("active");
+        return;
+    }
+    addResource();
+    text.value = "";
+    add.classList.remove("active");
+}
+
 add.addEventListener("click", () => {
+    if (add.classList.contains("active")) {
+        submitResource();
+        return;
+    }
+
     if (resources.length >= 6) {
         showPopup("Maximum of 6 constraints reached.");
         return;
     }
-    add.classList.toggle("active");
-    if (add.classList.contains("active")) {
-        setTimeout(() => {
-            text.focus()
-        }, 50);
-    }
+    add.classList.add("active");
+    setTimeout(() => {
+        text.focus();
+    }, 50);
 });
+
 text.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.keyCode === 13) {
         e.preventDefault();
-        addResource();
-        text.value = "";
-        add.classList.remove("active");
+        submitResource();
     }
 });
-
 
 
 function fillSolve() {
