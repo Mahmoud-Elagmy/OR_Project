@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LP Model</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='master.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='all.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='normalize.css') }}">
+</head>
+
+<body>
+    <header>
+        <div class="container">
+            <div class="title">
+                <span>LP Model </span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#landing">Home</a></li>
+                    <li><a href="#products">Products</a></li>
+                    <li class="locked"><a href="#constraints">Constraints</a></li>
+                    <li class="locked"><a href="#solve">Solve</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    <div class="landing page" id="landing">
+        <div class="container">
+            <h1>Elctronics Production Modeling</h1>
+            <p>Plan electronics production for the highest profit using linear programming: Simplex, Big M and
+                Two-Phase.
+            </p>
+            <div class="steps">
+                <div class="box">
+                    <h3>1. Products</h3>
+                    <h4>Decision Variables</h4>
+                    <p>Specify the devices to produce</p>
+                </div>
+                <div class="box">
+                    <h3>2. Constraints</h3>
+                    <h4>Resource Limits</h4>
+                    <p>Set the available materials, labor, and production limits</p>
+                </div>
+                <div class="box">
+                    <h3>3. Solve</h3>
+                    <h4>Optimization Method</h4>
+                    <p>Find the best production plan using Simplex, Big M, or Two-Phase</p>
+                </div>
+                <div class="box">
+                    <h3>4. Results</h3>
+                    <h4>Production Plan</h4>
+                    <p>Review the recommended production quantities and total profit</p>
+                </div>
+            </div>
+            <button type="button">Start </button>
+        </div>
+    </div>
+    <div class="products page locked" id="products" hidden>
+        <div class="container">
+            <h1>Select your products</h1>
+            <p>Choose the devices you will produce</p>
+            <div class="data">
+                <div id="router" class="router device" data-name="Router">
+                    <svg viewBox="0 0 64 64" width="200" height="120" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="14" x2="18" y2="28" />
+                        <line x1="46" y1="14" x2="46" y2="28" />
+                        <rect x="10" y="28" width="44" height="16" rx="6" />
+                        <line x1="20" y1="36" x2="21" y2="36" />
+                        <line x1="28" y1="36" x2="29" y2="36" />
+                        <line x1="35" y1="36" x2="36" y2="36" />
+                        <line x1="43" y1="36" x2="44" y2="36" />
+                    </svg>
+                    <h2>Router</h2>
+                    <button class="select-device" type="button" aria-pressed="false">Select</button>
+                </div>
+                <div id="hub" class="hub device" data-name="Hub">
+                    <svg viewBox="0 0 64 64" width="200" height="120" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="10" y="24" width="44" height="16" rx="6" />
+                        <line x1="20" y1="32" x2="21" y2="32" />
+                        <line x1="28" y1="32" x2="29" y2="32" />
+                        <line x1="35" y1="32" x2="36" y2="32" />
+                        <line x1="43" y1="32" x2="44" y2="32" />
+                    </svg>
+                    <h2>Hub</h2>
+                    <button class="select-device" type="button" aria-pressed="false">Select</button>
+                </div>
+                <div id="modem" class="modem device" data-name="Modem">
+                    <svg viewBox="0 0 64 64" width="200" height="120" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="10" y="24" width="44" height="16" rx="6" />
+                        <line x1="20" y1="32" x2="21" y2="32" />
+                        <line x1="28" y1="32" x2="29" y2="32" />
+                        <line x1="35" y1="32" x2="36" y2="32" />
+                        <line x1="43" y1="32" x2="44" y2="32" />
+                    </svg>
+                    <h2>Modem</h2>
+                    <button class="select-device" type="button" aria-pressed="false">Select</button>
+                </div>
+                <div id="firewall" class="firewall device" data-name="Firewall">
+                    <svg viewBox="0 0 64 64" width="200" height="120" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="12" y="16" width="40" height="32" rx="6" />
+                        <line x1="12" y1="27" x2="52" y2="27" />
+                        <line x1="12" y1="37" x2="52" y2="37" />
+                        <line x1="26" y1="16" x2="26" y2="27" />
+                        <line x1="38" y1="27" x2="38" y2="37" />
+                        <line x1="26" y1="37" x2="26" y2="48" />
+                    </svg>
+                    <h2>Firewall</h2>
+                    <button class="select-device" type="button" aria-pressed="false">Select</button>
+                </div>
+                <div id="server" class="server device" data-name="Server">
+                    <svg viewBox="0 0 64 64" width="200" height="120" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="12" y="14" width="40" height="15" rx="5" />
+                        <rect x="12" y="35" width="40" height="15" rx="5" />
+                        <line x1="20" y1="21.5" x2="21" y2="21.5" />
+                        <line x1="34" y1="21.5" x2="44" y2="21.5" />
+                        <line x1="20" y1="42.5" x2="21" y2="42.5" />
+                        <line x1="34" y1="42.5" x2="44" y2="42.5" />
+                    </svg>
+                    <h2>Server</h2>
+                    <button class="select-device" type="button" aria-pressed="false">Select</button>
+                </div>
+                <div id="access-point" class="access device" data-name="Access Point">
+                    <svg viewBox="0 0 64 64" width="200" height="120" fill="none" stroke="currentColor" stroke-width="3"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="12" y="34" width="40" height="16" rx="6" />
+                        <line x1="22" y1="42" x2="23" y2="42" />
+                        <line x1="32" y1="42" x2="33" y2="42" />
+                        <path d="M24 26a12 12 0 0 1 16 0" />
+                        <path d="M18 20a20 20 0 0 1 28 0" />
+                    </svg>
+                    <h2>Access Point</h2>
+                    <button class="select-device" type="button" aria-pressed="false">Select</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="constraints page locked" id="constraints" hidden>
+        <div class="container">
+            <h1>Add the constraints</h1>
+            <p>restrections, resources and constraints on your industry</p>
+            <div class="details">
+                <span></span>
+                <button class="add" type="button">+ Add Resource</button>
+                <input type="text" placeholder="e.g. Assembly Hours">
+                <div class="methods">
+                    <button type="button">Simplex</button>
+                    <button type="button">Big M</button>
+                    <button type="button">2 Phase</button>
+                </div>
+            </div>
+            <div class="table">
+                <ul>
+                    <li></li>
+                </ul>
+                <ul>
+                </ul>
+            </div>
+            <button class="solveBtn" type="button">Solve</button>
+        </div>
+    </div>
+    <div class="solve page locked" id="solve" hidden>
+        <div class="container"></div>
+    </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/split-type"></script>
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+
+</html>

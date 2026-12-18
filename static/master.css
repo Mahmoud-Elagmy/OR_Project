@@ -1,0 +1,649 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+/* 1. Predictable box sizing everywhere */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+li {
+    line-height: 1.6;
+}
+
+/* Clean default links */
+a {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+a:focus,
+button:focus,
+input:focus {
+    outline: none;
+}
+
+/* Keyboard accessibility focus ring */
+a:focus-visible {
+    outline: 2px solid var(--blue-primary);
+    outline-offset: 3px;
+    border-radius: 3px;
+}
+
+:root {
+    /* Fonts */
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-sans: 'IBM Plex Sans', sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+
+    /* Core Surfaces */
+    --bg-page: #ffffff;
+    --bg-surface: #fafafa;
+    --bg-elevated: #f0f4ff;
+
+    /* Text */
+    --text-primary: #000000;
+    --text-secondary: #262626;
+    --text-muted: #525252;
+    --text-inverse: #ffffff;
+
+    /* Blue Accents */
+    --blue-primary: #0044ff;
+    --blue-hover: #0033cc;
+    --blue-active: #002299;
+    --blue-soft: #e6edff;
+    --blue-border: #0044ff;
+
+    /* Borders & Dividers */
+    --border-subtle: #d4d4d4;
+    --border-strong: #000000;
+
+    /* Simplex Table Highlights */
+    --pivot-row-bg: rgba(0, 68, 255, 0.12);
+    --pivot-col-bg: rgba(0, 68, 255, 0.12);
+    --pivot-cell-bg: #0044ff;
+    --pivot-cell-text: #ffffff;
+
+    /* Layout & Depth */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --shadow-sm: 3px 3px 0px #000000;
+    --shadow-md: 5px 5px 0px #0044ff;
+}
+
+/* 2. Smooth scrolling & full-height layout */
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    min-height: 100vh;
+    font-family: var(--font-sans);
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 3. Media & form elements inherit typography cleanly */
+img,
+svg,
+canvas {
+    display: block;
+    max-width: 100%;
+}
+
+input,
+button,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.container {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.2rem;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Start of Header */
+header {
+    padding: 15px 0;
+}
+
+header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border-subtle);
+}
+
+header .title {
+    font-size: 1.3rem;
+    color: var(--text-primary);
+    font-weight: bold;
+}
+
+header nav {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+header nav ul {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 40px;
+}
+
+nav ul li.locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+nav ul li.locked a {
+    pointer-events: none;
+}
+
+header nav ul li {
+    padding: 5px 8px;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: var(--radius-lg);
+}
+
+header nav ul li.active {
+    background-color: var(--blue-active);
+    color: var(--text-inverse);
+}
+
+/* End of Header */
+
+/* Start of landing */
+
+.landing {
+    padding: 15px 0;
+}
+
+.landing .container,
+.products .container,
+.constraints .container,
+.solve .container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 20px;
+}
+
+.landing .container>p,
+.products .container>p,
+.constraints .container>p,
+.solve .container>p {
+    max-width: 55ch;
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+    opacity: 0.9;
+}
+
+.landing .steps {
+    margin-top: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 20px;
+}
+
+.landing .box {
+    flex: 1;
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    border: 1px solid transparent;
+    background-color: var(--blue-soft);
+    border-radius: var(--radius-lg);
+}
+
+.landing .box p {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+}
+
+.landing button,
+.constraints .solveBtn {
+    width: fit-content;
+    min-width: 130px;
+    padding: 6px 18px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    background-color: var(--blue-primary);
+    color: var(--text-inverse);
+    border: 2px solid var(--blue-border);
+    border-radius: var(--radius-lg);
+    transition: borderColor 0.4s ease, backgroundColor 0.4s ease;
+}
+
+/* End of landing */
+
+/* Start Products */
+
+.products {
+    padding: 15px 0;
+}
+
+.products .data {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-items: stretch;
+}
+
+.products .device {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-surface);
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.products .device h2 {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+}
+
+.products .device svg {
+    color: var(--blue-primary);
+}
+
+.products .device .select-device {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--blue-primary);
+    border-radius: var(--radius-md);
+    background-color: var(--blue-primary);
+    color: var(--text-inverse);
+    font-weight: 600;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.products .device .select-device:hover {
+    background-color: var(--blue-hover);
+}
+
+.products .device.selected {
+    border-color: var(--blue-primary);
+    background-color: var(--blue-soft);
+}
+
+.products .device.selected .select-device {
+    background-color: var(--bg-page);
+    color: var(--blue-primary);
+}
+
+/* End Products */
+
+/* Start Constraints */
+
+.constraints {
+    padding: 15px 0;
+}
+
+.constraints .details {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.constraints .details button {
+    padding: 10px;
+    color: var(--blue-primary);
+    background-color: var(--bg-surface);
+    border: 2px solid var(--blue-border);
+    border-radius: var(--radius-lg);
+}
+
+.constraints .details input {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    padding: 8px;
+    color: var(--blue-primary);
+    background-color: var(--bg-surface);
+    border: 2px solid var(--blue-border);
+    border-radius: var(--radius-lg);
+    transition: all 0.3s ease;
+}
+
+.constraints .details button.active+input {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: all;
+}
+
+.constraints .details .methods {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.constraints .details .methods button {
+    transition: all 0.3s ease;
+}
+
+.constraints .details .methods button.active {
+    background-color: var(--blue-active);
+    color: var(--text-inverse);
+}
+
+.constraints .table {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    background-color: var(--blue-soft);
+    border: 2px solid var(--blue-border);
+    border-radius: var(--radius-lg);
+    overflow-x: auto;
+}
+
+.constraints .table ul:first-of-type {
+    width: 100%;
+    min-width: 520px;
+    padding: 10px;
+    display: grid;
+}
+
+.constraints .table ul:not(:first-of-type) {
+    width: 100%;
+    min-width: 520px;
+    padding: 10px;
+    display: grid;
+    align-items: center;
+}
+
+.constraints .table ul:not(:first-of-type)> :first-child {
+    justify-self: start;
+    /* keeps "Profit (maximize)" left-aligned */
+}
+
+.constraints .table ul:not(:first-of-type) input {
+    width: 100%;
+    max-width: 120px;
+    padding: 5px 0;
+    text-align: center;
+    border: 2px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+}
+
+.constraints .table select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 72px;
+    padding: 8px 26px 8px 12px;
+    border: 1px solid var(--border-subtle);
+    border-radius: 999px;
+    /* pill shape; use var(--radius-md) for rounded box */
+    background-color: var(--bg-page);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.constraints .table select:hover {
+    border-color: var(--blue-primary);
+}
+
+.constraints .table select option {
+    background-color: var(--bg-surface);
+}
+
+.constraints .table input[type="number"]:focus,
+.constraints .table select:focus {
+    border-color: var(--blue-primary);
+    background-color: var(--blue-soft);
+}
+
+.constraints .delete-res {
+    background-color: var(--text-inverse);
+    border: 2px solid var(--blue-border);
+    border-radius: var(--radius-md);
+    font-size: 1.2rem;
+}
+
+.popup {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translate(-50%, 10px);
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    background-color: var(--blue-primary);
+    color: var(--text-inverse);
+    font-size: 0.9rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 1000;
+}
+
+.popup.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* End Constraints */
+
+/* Start Solve */
+
+.solve {
+    padding: 15px 0;
+}
+
+.solve .table {
+    border: 1.5px solid var(--blue-primary);
+    border-radius: 12px;
+    background-color: var(--blue-soft);
+    padding: 12px 16px;
+    overflow-x: auto;
+}
+
+.solve .table ul {
+    min-width: 560px;
+    display: grid;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 10px 8px;
+}
+
+.solve .table ul:first-of-type {
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.solve .table ul li {
+    text-align: center;
+    padding: 6px 8px;
+    border-radius: 6px;
+}
+
+.solve .table ul li:first-child {
+    text-align: left;
+    font-weight: 600;
+}
+
+.solve .table ul.pivot-row {
+    background-color: var(--pivot-row-bg);
+    border-radius: 6px;
+}
+
+.solve .table ul li.pivot-col {
+    background-color: var(--pivot-col-bg);
+}
+
+.solve .table ul li.pivot-cell {
+    background-color: var(--pivot-cell-bg);
+    color: var(--pivot-cell-text);
+    font-weight: 700;
+}
+
+.solve .table ul.z-row {
+    font-weight: 700;
+    border-top: 1px solid var(--border-subtle);
+}
+
+.solve .table .step-break {
+    position: relative;
+    margin: 20px 0;
+}
+
+.solve .table .step-break hr {
+    border: none;
+    border-top: 2px dashed var(--blue-primary);
+    margin: 0;
+}
+
+.solve .table .step-break h4 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0;
+    padding: 0 12px;
+    background-color: var(--blue-soft);
+    /* hides the dashed line behind the text */
+    color: var(--blue-primary);
+    font-size: 0.9rem;
+}
+
+.solve .ans {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 16px 20px;
+    background-color: var(--blue-soft);
+    border: 2px solid var(--blue-active);
+    border-radius: var(--radius-lg);
+}
+
+.solve .ans span {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    padding: 10px 14px;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-page);
+    border: 1px solid var(--blue-primary);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+.solve .ans span:first-child {
+    background-color: var(--blue-active);
+    color: var(--text-inverse);
+    border-color: var(--blue-active);
+    font-size: 1.25rem;
+}
+
+/* End Solve */
+
+/* Responsive */
+/* Tablets & small laptops (<= 992px) */
+@media (max-width: 992px) {
+    .container {
+        max-width: 720px;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+
+    .products .data {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .constraints .details .methods {
+        margin-left: 0;
+    }
+}
+
+/* Mobile phones (<= 600px) */
+@media (max-width: 600px) {
+    .container {
+        padding-inline: 1rem;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    header .container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    header nav ul {
+        gap: 12px;
+    }
+
+    .landing .steps {
+        flex-direction: column;
+        margin-top: 20px;
+    }
+
+    .products .data {
+        grid-template-columns: 1fr;
+    }
+
+    .landing button,
+    .constraints .solveBtn,
+    .constraints .details button,
+    .constraints .details input {
+        width: 100%;
+    }
+}
