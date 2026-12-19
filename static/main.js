@@ -302,6 +302,20 @@ methods.forEach((b) => {
         if (!wasActive) {
             b.classList.add("active");
             localStorage.setItem("method", b.textContent.trim());
+            if (b.textContent === "Simplex") {
+                let valid = true;
+                resources.forEach((r) => {
+                    if (r.sign === ">=") {
+                        r.sign = "<=";
+                        valid = false;
+                    }
+                })
+                if (!valid) {
+                    localStorage.setItem("constraints", JSON.stringify(resources));
+                    showPopup("Simplex only supports <= constraints. Signs reset to <=.");
+                }
+                fillConstraints();
+            }
         } else {
             localStorage.removeItem("method");
         }
@@ -334,6 +348,11 @@ table.addEventListener("input", (e) => {
 
 table.addEventListener("change", (e) => {
     if (!e.target.classList.contains("sign-select")) return;
+    if (localStorage.getItem("method") === "Simplex" && e.target.value === ">=") {
+        e.target.value = "<=";
+        showPopup("Simplex only supports <= constraints. Use Big M or 2 Phase.");
+        return;
+    }
     resources[e.target.dataset.index].sign = e.target.value;
     localStorage.setItem("constraints", JSON.stringify(resources));
     updateSolveButton();
@@ -350,12 +369,6 @@ table.addEventListener("click", (e) => {
     fillConstraints();
 });
 
-table.addEventListener("change", (e) => {
-    if (!e.target.classList.contains("sign-select")) return;
-    resources[e.target.dataset.index].sign = e.target.value;
-    localStorage.setItem("constraints", JSON.stringify(resources));
-    updateSolveButton();
-});
 
 
 let popupTimer;
@@ -440,14 +453,35 @@ function fillSolve() {
         <h1>${localStorage.getItem("method")} Solution</h1>
         <p>It takes ${sol.steps.length} iterations</p>
     `;
-    const enters = sol.steps[0].before.map((_, idx) => `s${idx + 1}`);
+    let numSlacks = 0;
+    let numArtfs = 0;
+    const enters = [];
+
+    if (localStorage.getItem("method") === "Big M") {
+        resources.forEach((r) => {
+            if (r.sign === "<=") {
+                numSlacks++;
+                enters.push(`s${numSlacks}`);
+            } else if (r.sign === ">=") {
+                numSlacks++;
+                numArtfs++;
+                enters.push(`a${numArtfs}`);
+            } else {
+                numArtfs++;
+                enters.push(`a${numArtfs}`);
+            }
+        });
+    } else {
+        numSlacks = sol.steps[0].before.length;
+        for (let s = 0; s < numSlacks; s++) {
+            enters.push(`s${s + 1}`);
+        }
+    }
     for (let [idx, i] of sol.steps.entries()) {
         const table = document.createElement("div");
         table.className = "table";
 
         const numCols = i.table[0].length + 1;
-        const numVars = selected.length;
-        const numSlacks = i.table[0].length - numVars - 1;
 
         const header = document.createElement("ul");
         header.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
@@ -458,8 +492,10 @@ function fillSolve() {
         for (let s = 0; s < numSlacks; ++s) {
             header.innerHTML += `<li>s<sub>${s + 1}</sub></li>`;
         }
-        header.innerHTML +=
-            `
+        for (let a = 0; a < numArtfs; ++a) {
+            header.innerHTML += `<li>a<sub>${a + 1}</sub></li>`;
+        }
+        header.innerHTML += `
             <li>RHS</li>
             <li>Ratio</li>
         `;
