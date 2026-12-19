@@ -65,7 +65,7 @@ def simplex(table, z):
 def Big_M(table,z,M=1e6):
     steps=[]
 
-    art_cols=[j for j in range(len(z)-1) if z[j]>=M]
+    art_cols=[i for i in range(len(z)-1) if z[i]>=M]
 
     # Eliminate the M from the a(i)
 
@@ -133,6 +133,82 @@ def Big_M(table,z,M=1e6):
     "steps": steps
     }
 
+
+
+def Two_phase(table,z):
+    # Find artfs columns
+    artf_cols=[]
+    for i in range(len(z)-1):
+        if z[i] >0:
+            artf_cols.append(i)
+    # phase 1
+    w=[]
+    for i in range(len(z)):
+        if i in artf_cols:
+            w.append(1.0)
+        else: 
+            w.append(0.0)
+
+    for col in artf_cols:
+        for i in range(len(table)):
+            if abs(table[i][col])==1:
+                nw=w[col]
+                for j in range(len(z)):
+                    w[j]-=nw*table[i][j]
+                break
+
+    p1=simplex(table,w)
+    if "status" in p1: # infeasble 
+        return p1
+    if p1["z"][-1] > 1e-6: # hanlde float round
+        return {
+            "status": "infeasible", # infeasble
+            "table": p1["table"],
+            "z": p1["z"],
+            "steps": p1["steps"],
+            "phase1": p1["steps"],
+            "phase2": []
+        }
+    # phase 2
+    # remove artfs from the table
+    p2_table=[]
+    for r in p1["table"]:
+        new_r=[]
+        for i in range(len(r)):
+            if i not in artf_cols:
+                new_r.append(r[i])
+        p2_table.append(new_r)
+
+    p2_z=[]
+    for j in range(len(z)):
+        if j not in artf_cols:
+            p2_z.append(z[j])
+
+    # make basic cols in z 0
+    for c in range(len(p2_z)-1):
+        idx=-1
+        for r in range(len(p2_table)):
+            if p2_table[r][c]!=0 and idx==-1: # basic cols must 1 or 0 in the table rows
+                idx=r
+            elif p2_table[r][c] != 0:
+                idx = -1
+                break
+        if idx!=-1 and p2_z[c]!=0:
+            nz=p2_z[c]
+            for j in range(len(p2_z)):
+                p2_z[j] -= nz * p2_table[idx][j]
+
+    p2=simplex(p2_table,p2_z)
+    if "status" in p2:
+        return p2
+
+    return {
+        "table": p2["table"],
+        "z": p2["z"],
+        "steps": p2["steps"],
+        "phase1": p1["steps"],
+        "phase2": p2["steps"]
+    }
 
 @app.route("/")
 def index():
@@ -234,6 +310,47 @@ def solve():
                 z.append(M)
             z.append(0.0)
             result = Big_M(table, z, M)
+        elif method == "II Phase":
+            slack = 0
+            artf = 0
+            row = []
+            for sign in signs:
+                if sign == "<=":
+                    row.append((slack, 1.0, None))
+                    slack += 1
+                elif sign == ">=":
+                    row.append((slack, -1.0, artf))
+                    artf += 1
+                    slack += 1
+                else:
+                    row.append((None, 0.0, artf))
+                    artf += 1
+            
+            table = []
+            for i in range(m):
+                s_idx, sur, artf_idx = row[i]
+                sl = []
+                for j in range(slack):
+                    if j == s_idx:
+                        sl.append(sur)
+                    else:
+                        sl.append(0.0)
+                art = []
+                for j in range(artf):
+                    if j == artf_idx:
+                        art.append(1.0)
+                    else:
+                        art.append(0.0)
+                table.append(rows_coeffs[i] + sl + art + [rhs[i]])
+            z = []
+            for c in objective:
+                z.append(-c)
+            for j in range(slack):
+                z.append(0.0)
+            for j in range(artf):
+                z.append(1.0)
+            z.append(0.0)
+            result=Two_phase(table,z)
 
         return jsonify(result)
 

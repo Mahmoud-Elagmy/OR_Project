@@ -350,7 +350,7 @@ table.addEventListener("change", (e) => {
     if (!e.target.classList.contains("sign-select")) return;
     if (localStorage.getItem("method") === "Simplex" && e.target.value === ">=") {
         e.target.value = "<=";
-        showPopup("Simplex only supports <= constraints. Use Big M or 2 Phase.");
+        showPopup("Simplex only supports <= constraints. Use Big M or II Phase.");
         return;
     }
     resources[e.target.dataset.index].sign = e.target.value;
@@ -443,21 +443,27 @@ text.addEventListener("keydown", (e) => {
     }
 });
 
-
 function fillSolve() {
     const sol = JSON.parse(localStorage.getItem("solution"));
     const solCont = document.querySelector(".solve .container");
     if (!sol || !solCont) return;
+
+    const method = localStorage.getItem("method");
+    const isTwoPhase = method === "II Phase";
+    const totalIters = isTwoPhase
+        ? sol.phase1.length + sol.phase2.length
+        : sol.steps.length;
+
     solCont.innerHTML =
         `
-        <h1>${localStorage.getItem("method")} Solution</h1>
-        <p>It takes ${sol.steps.length} iterations</p>
+        <h1>${method} Solution</h1>
+        <p>It takes ${totalIters} iterations</p>
     `;
     let numSlacks = 0;
     let numArtfs = 0;
     const enters = [];
 
-    if (localStorage.getItem("method") === "Big M") {
+    if (method === "Big M" || isTwoPhase) {
         resources.forEach((r) => {
             if (r.sign === "<=") {
                 numSlacks++;
@@ -477,104 +483,121 @@ function fillSolve() {
             enters.push(`s${s + 1}`);
         }
     }
-    for (let [idx, i] of sol.steps.entries()) {
-        const table = document.createElement("div");
-        table.className = "table";
 
-        const numCols = i.table[0].length + 1;
+    const phases = isTwoPhase ? [sol.phase1, sol.phase2] : [sol.steps];
 
-        const header = document.createElement("ul");
-        header.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
-        header.innerHTML = `<li>Basic</li>`;
-        for (let [pIdx, p] of selected.entries()) {
-            header.innerHTML += `<li>${p.name} (x<sub>${pIdx + 1}</sub>)</li>`;
+    for (let [phIdx, stepsList] of phases.entries()) {
+        sol.steps = stepsList;
+        if (isTwoPhase) {
+            solCont.innerHTML += `<h2>Phase ${phIdx + 1}</h2>`;
         }
-        for (let s = 0; s < numSlacks; ++s) {
-            header.innerHTML += `<li>s<sub>${s + 1}</sub></li>`;
-        }
-        for (let a = 0; a < numArtfs; ++a) {
-            header.innerHTML += `<li>a<sub>${a + 1}</sub></li>`;
-        }
-        header.innerHTML += `
-            <li>RHS</li>
-            <li>Ratio</li>
-        `;
-        table.appendChild(header);
-        for (let [rIdx, row] of i.before.entries()) {
-            const r = document.createElement("ul");
-            const pivotRow = rIdx === i.pivot_row;
-            r.className = pivotRow ? "row pivot-row" : "row";
-            r.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
-            r.innerHTML = `<li>${enters[rIdx]}</li>`;
+        const zLabel = (isTwoPhase && phIdx === 0) ? "W" : "Z";
+        const artCount = (isTwoPhase && phIdx === 1) ? 0 : numArtfs;
 
-            for (let j = 0; j < row.length; ++j) {
-                const isPivot = rIdx === i.pivot_row && j === i.pivot_col;
-                const isPivotRow = rIdx === i.pivot_row;
-                const isPivotCol = j === i.pivot_col;
-                let cls = "";
-                if (isPivot) cls = "pivot-cell";
-                else if (isPivotRow) cls = "pivot-row";
-                else if (isPivotCol) {
-                    cls = "pivot-col";
-                    if (rIdx === 0) cls += " top";
+        for (let [idx, i] of sol.steps.entries()) {
+            const table = document.createElement("div");
+            table.className = isTwoPhase ? `table phase-${phIdx + 1}` : "table";
+            const numCols = i.table[0].length + 1;
+
+            const header = document.createElement("ul");
+            header.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
+            header.innerHTML = `<li>Basic</li>`;
+            for (let [pIdx, p] of selected.entries()) {
+                header.innerHTML += `<li>${p.name} (x<sub>${pIdx + 1}</sub>)</li>`;
+            }
+            for (let s = 0; s < numSlacks; ++s) {
+                header.innerHTML += `<li>s<sub>${s + 1}</sub></li>`;
+            }
+            for (let a = 0; a < artCount; ++a) {
+                header.innerHTML += `<li>a<sub>${a + 1}</sub></li>`;
+            }
+            header.innerHTML +=
+                `
+                <li>RHS</li>
+                <li>Ratio</li>
+            `;
+            table.appendChild(header);
+            for (let [rIdx, row] of i.before.entries()) {
+                const r = document.createElement("ul");
+                const pivotRow = rIdx === i.pivot_row;
+                r.className = pivotRow ? "row pivot-row" : "row";
+                r.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
+                r.innerHTML = `<li>${enters[rIdx]}</li>`;
+
+                for (let j = 0; j < row.length; ++j) {
+                    const isPivot = rIdx === i.pivot_row && j === i.pivot_col;
+                    const isPivotRow = rIdx === i.pivot_row;
+                    const isPivotCol = j === i.pivot_col;
+                    let cls = "";
+                    if (isPivot) cls = "pivot-cell";
+                    else if (isPivotRow) cls = "pivot-row";
+                    else if (isPivotCol) {
+                        cls = "pivot-col";
+                        if (rIdx === 0) cls += " top";
+                    }
+                    r.innerHTML +=
+                        `
+                    <li class="${cls}">${Number(row[j].toFixed(2))}</li>
+                    `;
                 }
-                r.innerHTML +=
-                    `
-                <li class="${cls}">${Number(row[j].toFixed(2))}</li>
-                `;
+                const ratio = i.ratios[rIdx] === null ? "-" : Number(i.ratios[rIdx].toFixed(2));
+                r.innerHTML += `<li>${ratio}</li>`;
+
+                table.appendChild(r);
             }
-            const ratio = i.ratios[rIdx] === null ? "-" : Number(i.ratios[rIdx].toFixed(2));
-            r.innerHTML += `<li>${ratio}</li>`;
 
-            table.appendChild(r);
-        }
+            const zRow1 = document.createElement("ul");
+            zRow1.className = "z-row";
+            zRow1.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
+            zRow1.innerHTML = `<li>${zLabel}</li>`;
 
-        const zRow1 = document.createElement("ul");
-        zRow1.className = "z-row";
-        zRow1.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
-        zRow1.innerHTML = `<li>Z</li>`;
-
-        for (let j = 0; j < i.before_z.length; ++j) {
-            const cls = j === i.pivot_col ? "pivot-col bottom" : "";
-            zRow1.innerHTML += `<li class="${cls}">${Number(i.before_z[j].toFixed(2))}</li>`;
-        }
-        zRow1.innerHTML += `<li>-</li>`;
-        table.appendChild(zRow1);
-        const divider = document.createElement("div");
-        divider.className = "step-break";
-        divider.innerHTML = `<hr><h4>After Pivot</h4>`;
-        table.appendChild(divider);
-
-        const colName = header.children[i.pivot_col + 1].textContent;
-        enters[i.pivot_row] = colName;
-
-        for (let [rIdx, row] of i.table.entries()) {
-            const r = document.createElement("ul");
-            r.className = "row";
-            r.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
-            r.innerHTML = `<li>${enters[rIdx]}</li>`;
-
-            for (let j = 0; j < row.length; ++j) {
-                r.innerHTML += `<li>${Number(row[j].toFixed(2))}</li>`;
+            for (let j = 0; j < i.before_z.length; ++j) {
+                const cls = j === i.pivot_col ? "pivot-col bottom" : "";
+                zRow1.innerHTML += `<li class="${cls}">${Number(i.before_z[j].toFixed(2))}</li>`;
             }
-            const ratio = i.ratios[rIdx] === null ? "-" : Number(i.ratios[rIdx].toFixed(2));
-            r.innerHTML += `<li>${ratio}</li>`;
+            zRow1.innerHTML += `<li>-</li>`;
+            table.appendChild(zRow1);
+            const divider = document.createElement("div");
+            divider.className = "step-break";
+            divider.innerHTML = `<hr><h4>After Pivot</h4>`;
+            table.appendChild(divider);
 
-            table.appendChild(r);
+            const colName = header.children[i.pivot_col + 1].textContent;
+            enters[i.pivot_row] = colName;
+
+            for (let [rIdx, row] of i.table.entries()) {
+                const r = document.createElement("ul");
+                r.className = "row";
+                r.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
+                r.innerHTML = `<li>${enters[rIdx]}</li>`;
+
+                for (let j = 0; j < row.length; ++j) {
+                    r.innerHTML += `<li>${Number(row[j].toFixed(2))}</li>`;
+                }
+                const ratio = i.ratios[rIdx] === null ? "-" : Number(i.ratios[rIdx].toFixed(2));
+                r.innerHTML += `<li>${ratio}</li>`;
+
+                table.appendChild(r);
+            }
+
+            const zRow = document.createElement("ul");
+            zRow.className = "z-row";
+            zRow.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
+            zRow.innerHTML = `<li>${zLabel}</li>`;
+
+            for (let j = 0; j < i.z.length; ++j) {
+                zRow.innerHTML += `<li>${Number(i.z[j].toFixed(2))}</li>`;
+            }
+            zRow.innerHTML += `<li>-</li>`;
+
+            table.appendChild(zRow);
+            solCont.appendChild(table);
         }
 
-        const zRow = document.createElement("ul");
-        zRow.className = "z-row";
-        zRow.style.gridTemplateColumns = `repeat(${numCols + 1}, 1fr)`;
-        zRow.innerHTML = `<li>Z</li>`;
-
-        for (let j = 0; j < i.z.length; ++j) {
-            zRow.innerHTML += `<li>${Number(i.z[j].toFixed(2))}</li>`;
+        if (isTwoPhase) {
+            const pText = phIdx === 0 ? "Phase 1 (Minimize W)" : "Phase 2 (Maximize Z)";
+            solCont.innerHTML += `<h2 class="phase-title phase-${phIdx + 1}">${pText}</h2>`;
         }
-        zRow.innerHTML += `<li>-</li>`;
-
-        table.appendChild(zRow);
-        solCont.appendChild(table);
     }
     const ans = document.createElement("div");
     ans.classList.add("ans");
@@ -583,11 +606,11 @@ function fillSolve() {
     <span>Maximum Profit =${Number(sol.z[sol.z.length - 1].toFixed(2))}</span>
 `;
 
-    for (let i of sol.steps) {
+    for (let [rIdx, name] of enters.entries()) {
+        const row = sol.table[rIdx];
         const span = document.createElement("span");
-        const row = sol.steps[sol.steps.length - 1].table[i.pivot_row];
         span.innerHTML = `
-        ${enters[i.pivot_row]} = ${Number(row[row.length - 1].toFixed(2))}
+        ${name} = ${Number(row[row.length - 1].toFixed(2))}
     `;
         ans.appendChild(span);
     }
@@ -626,6 +649,7 @@ function fillSolve() {
     });
 
 }
+
 
 function renderSections(hash) {
     const target = hash.replace("#", "") || "landing";

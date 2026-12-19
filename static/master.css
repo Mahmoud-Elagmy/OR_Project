@@ -590,6 +590,35 @@ header nav ul li.active {
     font-size: 1.25rem;
 }
 
+.phase-title {
+    margin: 28px 0 12px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    display: inline-block;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.phase-title.phase-1 {
+    background: #fff3e0;
+    color: #d97706;
+    border-left: 4px solid #d97706;
+}
+
+.phase-title.phase-2 {
+    background: var(--blue-soft);
+    color: var(--blue-primary);
+    border-left: 4px solid var(--blue-primary);
+}
+
+.table.phase-1 {
+    border: 2px solid #d97706;
+}
+
+.table.phase-2 {
+    border: 2px solid var(--blue-primary);
+}
+
 /* End Solve */
 
 /* Responsive */
