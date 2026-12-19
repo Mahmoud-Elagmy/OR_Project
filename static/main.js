@@ -199,6 +199,9 @@ solveBtn.addEventListener("click", async () => {
         document.getElementById("constraints").classList.remove("locked");
         window.location.hash = "solve";
     }
+    else if (data?.error) {
+        showPopup(data.error);
+    }
 });
 
 
@@ -447,6 +450,21 @@ function fillSolve() {
     const sol = JSON.parse(localStorage.getItem("solution"));
     const solCont = document.querySelector(".solve .container");
     if (!sol || !solCont) return;
+    if (sol.status === "unbounded") {
+        solCont.innerHTML = `
+        <h1>${localStorage.getItem("method")} Solution</h1>
+        <div class="ans"><h3>Unbounded Solution</h3></div>
+    `;
+        return;
+    }
+
+    if (sol.status === "infeasible") {
+        solCont.innerHTML = `
+            <h1>${localStorage.getItem("method")} Solution</h1>
+            <div class="ans"><h3>Infeasible Solution</h3></div>
+        `;
+        return;
+    }
 
     const method = localStorage.getItem("method");
     const isTwoPhase = method === "II Phase";

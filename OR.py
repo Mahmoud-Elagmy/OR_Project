@@ -160,7 +160,7 @@ def Two_phase(table,z):
     p1=simplex(table,w)
     if "status" in p1: # infeasble 
         return p1
-    if p1["z"][-1] > 1e-6: # hanlde float round
+    if abs(p1["z"][-1]) > 1e-6: # hanlde float round
         return {
             "status": "infeasible", # infeasble
             "table": p1["table"],
@@ -302,6 +302,10 @@ def solve():
 
             z = []
             M = 1e6
+            if max(abs(i) for i in objective)>=M :
+                return jsonify({
+                    "error": "Profits are too large for Big M. Use II Phase instead."
+                }), 400
             for c in objective:
                 z.append(-c)
             for j in range(slack):
