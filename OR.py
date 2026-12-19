@@ -62,7 +62,7 @@ def simplex(table, z):
 
 
 
-def Big_M(table,z,M=1e6):
+def Big_M(table,z,M=1e9):
     steps=[]
 
     art_cols=[i for i in range(len(z)-1) if z[i]>=M]
@@ -301,7 +301,7 @@ def solve():
                 table.append(rows_coeffs[i] + sl + art + [rhs[i]])
 
             z = []
-            M = 1e6
+            M = 1e9
             if max(abs(i) for i in objective)>=M :
                 return jsonify({
                     "error": "Profits are too large for Big M. Use II Phase instead."

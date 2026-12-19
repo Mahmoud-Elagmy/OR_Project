@@ -200,7 +200,7 @@ solveBtn.addEventListener("click", async () => {
         window.location.hash = "solve";
     }
     else if (data?.error) {
-        showPopup(data.error);
+        showPopup(data.error || "Can't be Solved");
     }
 });
 
