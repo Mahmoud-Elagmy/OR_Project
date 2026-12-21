@@ -76,6 +76,7 @@ def Big_M(table,z,M=1e9):
                 for j in range(len(z)):
                     z[j]-=nz*table[i][j]
                 break
+        
 
 
     while not all(x >= -1e-9 for x in z[:-1]):
@@ -116,6 +117,8 @@ def Big_M(table,z,M=1e9):
         nz = z[pivot_col]
         for i in range(len(z)):
             z[i] -= nz * table[pivot_row][i]
+
+
     
         steps.append({
             "pivot_row": pivot_row,
@@ -127,6 +130,13 @@ def Big_M(table,z,M=1e9):
             "table": [r.copy() for r in table],
             "z": z.copy()
         })
+        
+        for col in art_cols:
+            col_vals = [row[col] for row in table]
+            if col_vals.count(1.0) == 1 and col_vals.count(0.0) == len(table) - 1:
+                row_idx = col_vals.index(1.0)
+                if table[row_idx][-1] > 1e-6:
+                    return {"status": "infeasible", "table": table, "z": z, "steps": steps}
     return {
     "table": table,
     "z": z,
